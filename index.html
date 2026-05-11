@@ -120,6 +120,7 @@
     <h2>Projects &amp; Activity</h2>
 
     <p class="section-sub">Projects</p>
+    <div class="carousel-wrapper">
     <div class="projects-carousel">
 
       <div class="project-card">
@@ -163,6 +164,7 @@
         </div>
       </div>
 
+    </div>
     </div>
 
     <p class="section-sub" id="github">GitHub Activity</p>
@@ -307,6 +309,17 @@
   }
 
   loadCommits();
+
+  const carousel = document.querySelector('.projects-carousel');
+  const wrapper = document.querySelector('.carousel-wrapper');
+  function updateFade() {
+    const atEnd = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4;
+    const atStart = carousel.scrollLeft <= 4;
+    wrapper.classList.toggle('at-end', atEnd);
+    wrapper.classList.toggle('at-start', atStart);
+  }
+  carousel.addEventListener('scroll', updateFade, { passive: true });
+  updateFade();
 </script>
 </body>
 </html>
