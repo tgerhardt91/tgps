@@ -115,10 +115,12 @@
   </div>
 </section>
 
-<section id="projects">
+<section id="projects" class="section-tinted">
   <div class="inner">
-    <h2>Projects</h2>
-    <div class="projects-grid">
+    <h2>Projects &amp; Activity</h2>
+
+    <p class="section-sub">Projects</p>
+    <div class="projects-carousel">
 
       <div class="project-card">
         <h3>Climbing Area Map</h3>
@@ -151,6 +153,12 @@
       </div>
 
     </div>
+
+    <p class="section-sub" id="github">GitHub Activity</p>
+    <ul class="commit-feed" id="commit-feed">
+      <li class="commit-loading">Loading commits...</li>
+    </ul>
+
   </div>
 </section>
 
@@ -193,6 +201,7 @@
   </div>
 </section>
 
+
 <section id="contact">
   <div class="inner">
     <h2>Contact</h2>
@@ -200,7 +209,7 @@
     <div class="contact-links">
       <a href="mailto:tgerhardt91@gmail.com">tgerhardt91@gmail.com</a>
       <a href="https://github.com/tgerhardt91" target="_blank" rel="noopener">github.com/tgerhardt91</a>
-      <a href="https://www.linkedin.com/in/travis-gerhardt-b1ab3012b/">linkedin<a>
+      <a href="https://www.linkedin.com/in/travis-gerhardt-b1ab3012b/" target="_blank" rel="noopener">linkedin.com/in/travis-gerhardt</a>
     </div>
   </div>
 </section>
@@ -209,5 +218,65 @@
   <div class="inner">Travis Gerhardt &mdash; Salt Lake City, UT</div>
 </footer>
 
+<script>
+  async function loadCommits() {
+    const feed = document.getElementById('commit-feed');
+    try {
+      const res = await fetch('https://api.github.com/users/tgerhardt91/events/public');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const events = await res.json();
+
+      const pushEvents = events.filter(e => e.type === 'PushEvent').slice(0, 15);
+
+      if (pushEvents.length === 0) {
+        feed.innerHTML = '<li class="commit-empty">No recent public activity.</li>';
+        return;
+      }
+
+      const pushes = await Promise.all(pushEvents.map(async e => {
+        const repo = e.repo.name.replace('tgerhardt91/', '');
+        const branch = e.payload.ref.replace('refs/heads/', '');
+        const compareUrl = `https://github.com/${e.repo.name}/compare/${e.payload.before.slice(0,7)}...${e.payload.head.slice(0,7)}`;
+        let message = null;
+        try {
+          const cr = await fetch(`https://api.github.com/repos/${e.repo.name}/commits/${e.payload.head}`);
+          if (cr.ok) {
+            const data = await cr.json();
+            message = data.commit.message.split('\n')[0];
+          }
+        } catch (_) {}
+        return { repo, branch, message, compareUrl, date: new Date(e.created_at) };
+      }));
+
+      feed.innerHTML = pushes.map(p => {
+        const label = p.message ? escapeHtml(p.message) : `pushed to ${escapeHtml(p.branch)}`;
+        return `
+        <li class="commit-item">
+          <a class="commit-repo" href="https://github.com/tgerhardt91/${p.repo}" target="_blank" rel="noopener">${p.repo}</a>
+          <a class="commit-message" href="${p.compareUrl}" target="_blank" rel="noopener">${label}</a>
+          <span class="commit-date">${timeAgo(p.date)}</span>
+        </li>`;
+      }).join('');
+    } catch (e) {
+      console.error('GitHub feed error:', e);
+      feed.innerHTML = `<li class="commit-empty">Could not load activity (${e.message}).</li>`;
+    }
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function timeAgo(date) {
+    const s = Math.floor((Date.now() - date) / 1000);
+    if (s < 60) return `${s}s ago`;
+    if (s < 3600) return `${Math.floor(s/60)}m ago`;
+    if (s < 86400) return `${Math.floor(s/3600)}h ago`;
+    if (s < 2592000) return `${Math.floor(s/86400)}d ago`;
+    return date.toLocaleDateString();
+  }
+
+  loadCommits();
+</script>
 </body>
 </html>

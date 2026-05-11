@@ -155,14 +155,41 @@ h2 {
   gap: 0.4rem;
 }
 
-/* PROJECTS */
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1.25rem;
+/* TINTED SECTION */
+.section-tinted {
+  background: var(--light);
 }
 
+.section-sub {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.section-sub + .commit-feed {
+  margin-bottom: 0;
+}
+
+/* PROJECTS CAROUSEL */
+.projects-carousel {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.projects-carousel::-webkit-scrollbar { display: none; }
+
 .project-card {
+  scroll-snap-align: start;
+  flex: 0 0 260px;
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1.25rem;
@@ -219,6 +246,75 @@ h2 {
   gap: 0.3rem;
   font-size: 0.9rem;
   color: var(--mid);
+}
+
+/* ACTIVITY FEED */
+.commit-feed {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 344px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.commit-item {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.commit-item:first-child { border-top: 1px solid var(--border); }
+
+.commit-repo {
+  font-weight: 600;
+  color: var(--blue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.8rem;
+}
+
+.commit-repo:hover { text-decoration: underline; }
+
+.commit-more {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.commit-message {
+  color: var(--mid);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.commit-date {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.commit-loading, .commit-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 0.5rem 0;
+}
+
+@media (max-width: 540px) {
+  .commit-item {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+  }
+  .commit-repo { grid-column: 1; grid-row: 1; }
+  .commit-date { grid-column: 2; grid-row: 1; }
+  .commit-message { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
 }
 
 /* CONTACT */
