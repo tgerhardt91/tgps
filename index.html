@@ -219,8 +219,21 @@
 </footer>
 
 <script>
+  const CACHE_KEY = 'gh_feed';
+  const CACHE_TTL = 30 * 60 * 1000;
+
   async function loadCommits() {
     const feed = document.getElementById('commit-feed');
+
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) {
+      const { ts, html } = JSON.parse(cached);
+      if (Date.now() - ts < CACHE_TTL) {
+        feed.innerHTML = html;
+        return;
+      }
+    }
+
     try {
       const res = await fetch('https://api.github.com/users/tgerhardt91/events/public');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -248,7 +261,7 @@
         return { repo, branch, message, compareUrl, date: new Date(e.created_at) };
       }));
 
-      feed.innerHTML = pushes.map(p => {
+      const html = pushes.map(p => {
         const label = p.message ? escapeHtml(p.message) : `pushed to ${escapeHtml(p.branch)}`;
         return `
         <li class="commit-item">
@@ -257,9 +270,15 @@
           <span class="commit-date">${timeAgo(p.date)}</span>
         </li>`;
       }).join('');
+
+      feed.innerHTML = html;
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), html }));
     } catch (e) {
       console.error('GitHub feed error:', e);
-      feed.innerHTML = `<li class="commit-empty">Could not load activity (${e.message}).</li>`;
+      const msg = e.message.includes('403')
+        ? 'Rate limited — try again in a few minutes.'
+        : `Could not load activity (${e.message}).`;
+      feed.innerHTML = `<li class="commit-empty">${msg}</li>`;
     }
   }
 
